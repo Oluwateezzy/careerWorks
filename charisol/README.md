@@ -55,6 +55,13 @@ charisol/
 │   ├── 03-implementation-plan.md                     # Phased asset export implementation plan
 │   └── 04-incident-hifi-landing-page.md              # Landing page rendering incident analysis
 │
+├── plexo-publish/                                    # Publish Strata prototypes to Plexo hosting
+│   ├── README.md                                     # Goal, preview URL vs payload, document index
+│   ├── 00-phase-0-findings.md                        # Production findings (2026-10-30) & blocked checks
+│   ├── 01-architecture.md                            # Request path, stored data, auth, polling, CloudFront preview
+│   ├── 02-decisions.md                               # What is sent, who calls Plexo, what is stored, first address
+│   └── 03-implementation-plan.md                     # Phases, tasks & validation criteria
+│
 ├── prototype-builder/                                # Interactive Prototype Construction Engine
 │   ├── README.md                                     # Component tree builder & API contracts
 │   ├── 01-architecture.md                            # Architecture & state synchronization
@@ -81,6 +88,26 @@ charisol/
 │   ├── 03-font-type.md                               # Phase 3: Multi-font support & font upload
 │   ├── 04-charisol-sso.md                            # Phase 4: Charisol SSO auth migration
 │   └── 05-explore-project.md                         # Phase 5: Dynamic Explore Project page
+│
+├── strata-react-dx/                                  # Strata React SDK v3 Developer Experience
+│   ├── README.md                                     # Goals: strata.json, 3-step setup, autocompletion
+│   ├── 00-current-state.md                           # @strata-ds/core 2.2.1 audit & problems to fix
+│   ├── 01-architecture.md                            # Config schema, provider, CLI, types, packaging, tests
+│   ├── 02-decisions.md                               # Fixed choices, rationale & open questions
+│   ├── 03-implementation-plan.md                     # Phases, tasks & validation
+│   ├── 04-docs-and-examples.md                       # Target README & copy-paste examples
+│   └── phase-0..7-8-summary.md                       # Per-phase delivery summaries (Phases 0–8)
+│
+├── token-contract-v1/                                # Strata Token Contract v1 (primary & secondary tokens)
+│   ├── README.md                                     # Goal, D22 update (themes/tiers removed), status
+│   ├── 00-current-state.md                           # Token storage & gaps as of 2026-11-10
+│   ├── 01-architecture.md                            # Contract file, enforcement, generation, export, DESIGN.md
+│   ├── 02-decisions.md                               # Fixed choices incl. D22, answered product questions
+│   ├── 03-implementation-plan.md                     # Phases, tasks & validation
+│   ├── 04-primary-token-contract.md                  # Full primary token list, defaults & legacy-name map
+│   ├── 05-foundations-and-tokens-v1.1.md             # Revised product document (docs page source)
+│   ├── 06-manual-test-guide.md                       # QA test guide for phases 1–6
+│   └── manual-testing/                               # Contract/legacy check & prod audit scripts
 │
 ├── v2/                                               # Snapshot Ingestion Engine V2
 │   ├── README.md                                     # V2 snapshot architecture & execution plan
@@ -126,10 +153,13 @@ charisol/
 | **Debugging / RCA** | [sync-publish-save-analysis.md](./sync-publish-save-analysis.md) | Tri-state sync, publish, and save state machine verification |
 | **Telemetry Subsystem**| [connected-app/README.md](./connected-app/README.md) | Downstream application heartbeat tracking, token consumption metrics |
 | **Asset Pipeline** | [figma-asset-export/README.md](./figma-asset-export/README.md) | High-fidelity asset extraction, SVG cleanup, S3 CDN deployment |
+| **Prototype Publishing** | [plexo-publish/README.md](./plexo-publish/README.md) | Publish to Plexo from Prototype Studio, app/subdomain persistence, build polling |
 | **Prototype Builder** | [prototype-builder/README.md](./prototype-builder/README.md) | Visual layout builder, component tree authoring, API contracts |
 | **Code Generation** | [prototype-generation-engine/README.md](./prototype-generation-engine/README.md) | Deterministic React code generator, AST template compilation |
 | **Review Architecture**| [review-feedback-architecture/README.md](./review-feedback-architecture/README.md) | Core blueprints for BCE V2, Figma import, and branch publishing |
 | **Review Roadmap** | [review-feedback-plan/README.md](./review-feedback-plan/README.md) | 5-phase execution plan resolving all review feedback (RV-100 to RV-505) |
+| **React SDK DX** | [strata-react-dx/README.md](./strata-react-dx/README.md) | `@strata-ds/core` v3: `strata.json` config, CLI init, typed autocompletion, tested examples |
+| **Token Contract** | [token-contract-v1/README.md](./token-contract-v1/README.md) | Fixed primary token contract, secondary tokens, DESIGN.md generator, Playground, QA guide |
 | **Snapshot Ingestion** | [v2/README.md](./v2/README.md) | High-performance snapshot ingestion v2 and update test suites |
 | **UI Modernization** | [v2-ui-upgrade/README.md](./v2-ui-upgrade/README.md) | Next.js 14 App Router migration and zero-latency preview rendering |
 

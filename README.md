@@ -50,10 +50,13 @@ docsplan/
 │   ├── sync-publish-save-analysis.md                     # Tri-state sync, publish, and save state machine
 │   ├── connected-app/                                    # Downstream Application Telemetry Subsystem (README)
 │   ├── figma-asset-export/                               # Automated Figma Vector & Asset Export Pipeline (README)
+│   ├── plexo-publish/                                    # Publish Strata prototypes to Plexo hosting (README)
 │   ├── prototype-builder/                                # Interactive Prototype Construction Engine (README)
 │   ├── prototype-generation-engine/                      # AST Compiler & Code Synthesis Pipeline (README)
 │   ├── review-feedback-architecture/                     # Foundational Architecture Blueprints (README)
 │   ├── review-feedback-plan/                             # Phase-by-Phase Feedback Resolution Roadmap (README)
+│   ├── strata-react-dx/                                  # Strata React SDK v3 developer experience (README)
+│   ├── token-contract-v1/                                # Primary/secondary token contract v1 (README)
 │   ├── v2/                                               # Snapshot Ingestion Engine V2 (README)
 │   └── v2-ui-upgrade/                                    # Next.js 14 App Router UI Modernization (README)
 │
@@ -129,10 +132,13 @@ Design system infrastructure engineered for Git-like multi-user collaboration, a
 | [sync-publish-save-analysis.md](./charisol/sync-publish-save-analysis.md) | **State Machine** | Tri-state sync, publish, and save workflow integrity |
 | [connected-app/README.md](./charisol/connected-app/README.md) | **Telemetry** | Downstream application heartbeat tracking, token consumption metrics & API |
 | [figma-asset-export/README.md](./charisol/figma-asset-export/README.md) | **Asset Pipeline** | High-fidelity asset extraction, SVG cleanup, S3 CDN deployment |
+| [plexo-publish/README.md](./charisol/plexo-publish/README.md) | **Publishing** | One-click Publish to Plexo from Prototype Studio: source.zip upload, app/subdomain persistence, build polling |
 | [prototype-builder/README.md](./charisol/prototype-builder/README.md) | **Prototype UI** | Component tree authoring, visual layout builder, API contracts |
 | [prototype-generation-engine/README.md](./charisol/prototype-generation-engine/README.md) | **Code Generator** | Deterministic React code generator, AST template compilation |
 | [review-feedback-architecture/README.md](./charisol/review-feedback-architecture/README.md) | **Architecture** | Blueprints for BCE V2, Figma import, and branch publishing |
 | [review-feedback-plan/README.md](./charisol/review-feedback-plan/README.md) | **Roadmap** | 5-phase execution plan resolving all review feedback (RV-100 to RV-505) |
+| [strata-react-dx/README.md](./charisol/strata-react-dx/README.md) | **SDK / DX** | `@strata-ds/core` v3: single `strata.json` config, `npx strata init` CLI, typed token/component autocompletion, CI-tested examples, phase 0–8 summaries |
+| [token-contract-v1/README.md](./charisol/token-contract-v1/README.md) | **Token Contract** | Fixed primary token contract (47 tokens, ramp colors), secondary tokens, DESIGN.md generator, Playground, QA guide & audit scripts |
 | [v2/README.md](./charisol/v2/README.md) | **Snapshot Engine** | High-performance snapshot ingestion v2 and update test suites |
 | [v2-ui-upgrade/README.md](./charisol/v2-ui-upgrade/README.md) | **UI Modernization** | Next.js 14 App Router migration and zero-latency preview rendering |
 
