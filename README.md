@@ -1,7 +1,7 @@
 # Engineering Systems Architecture & Career Works Portfolio (`docsplan`)
 
 [![Portfolio](https://img.shields.io/badge/Portfolio-Professional%20Career%20Works-blue.svg)](#executive-overview)
-[![Tech Stack](https://img.shields.io/badge/Stack-Go%20%7C%20TypeScript%20%7C%20NestJS%20%7C%20Next.js%20%7C%20PostgreSQL-navy.svg)](#technology-stack--domain-breakdown)
+[![Tech Stack](https://img.shields.io/badge/Stack-Go%20%7C%20TypeScript%20%7C%20Python%20%7C%20Django%20%7C%20NestJS%20%7C%20Next.js%20%7C%20PostgreSQL-navy.svg)](#technology-stack--domain-breakdown)
 [![Compliance](https://img.shields.io/badge/Compliance-CBN%20CSAT%20%7C%20ISO%2027001%20%7C%20FFIEC-green.svg)](#3-sbts--enterprise-security--regulatory-governance)
 [![Architecture Standard](https://img.shields.io/badge/Standard-Kebab--Case%20%7C%20Domain--Driven-purple.svg)](#architectural-taxonomy--naming-standards)
 
@@ -17,7 +17,7 @@ This repository captures complex multi-tier software architectures, database sch
 docsplan/
 ├── charisol/      # Strata: Multi-User VCS, Design System Tokens & Prototype Engine
 ├── QSD/           # Vescrow: Go Modular Monolith, Double-Entry Ledger & Multi-Sig Dispute Engine
-└── SBTS/          # Enterprise Governance: CBN CSAT Rules Engine, ISO 27001 & ElectionsSentinel360
+└── SBTS/          # Enterprise Governance: CBN CSAT, ISO 27001, ElectionsSentinel360 & SBTS Payroll
 ```
 
 ---
@@ -96,6 +96,22 @@ docsplan/
     │   ├── 04-security-architecture-review.md            # STRIDE threat modeling & anti-tamper controls
     │   ├── 05-security-signoff-and-pentest-readiness.md  # Vulnerability remediation & pentest sign-off
     │   └── elections-sentinel360-live-data-sources-and-osint-strategy.pdf # OSINT intelligence collection
+    ├── payroll/                                          # SBTS Payroll Module (NexusHR / Django 5.2) (README)
+    │   ├── 01-architecture.md                            # Domain model, Decimal calculation engine, SoD workflow & HRIS integration
+    │   ├── 02-hris-data-assessment.md                    # HRIS schema gap assessment & data ownership matrix
+    │   ├── 03-implementation-plan.md                     # Phases P0–P9 roadmap, validation criteria & phase gates
+    │   ├── 04-test-strategy.md                           # Unit, golden-file, service, property, security & perf test strategy
+    │   ├── 05-decision-register.md                       # Business decision register (DEC-01 to DEC-19)
+    │   ├── 08-security-review.md                         # OWASP ASVS 4.0 Level 2 security review & regression fixes
+    │   ├── 09-demonstration-script.md                    # Live demonstration script for monthly & hourly runs
+    │   ├── 10-go-live-and-hypercare.md                   # Parallel run procedure, go-live checklist & hypercare plan
+    │   ├── 11-server-deployment-docker.md                # Docker production/QA deployment & test data loading
+    │   ├── 13-critical-path-and-async-processing.md      # Postgres job queue, outbox, idempotency & REST API v1
+    │   ├── 14-pages-roles-and-access.md                  # 4-role access model, page inventory & two-person rules
+    │   ├── 15-validation-walkthrough.html                # Interactive step-by-step validation walkthrough
+    │   ├── 17-production-test-data.md                    # Production deployment, marked test data & cleanup
+    │   ├── baseline-test-results.md                      # P0.3 baseline test suite results & runner fixes
+    │   └── adr/                                          # Architecture Decision Records (ADR-0001 to ADR-0022) (README)
     └── audit-reports/                                    # Penetration Testing & Endpoint Security Audits (README)
         └── backend-endpoints-audit-report.pdf            # REST API endpoints security audit report
 ```
@@ -194,6 +210,22 @@ Security assessment systems, regulatory compliance engines, and OSINT intelligen
 | **ES360** | [elections-sentinel/04-security-architecture-review.md](./SBTS/elections-sentinel/04-security-architecture-review.md) | **Security Review** | Threat modeling, attack surfaces, and defensive countermeasures |
 | **ES360** | [elections-sentinel/05-security-signoff-and-pentest-readiness.md](./SBTS/elections-sentinel/05-security-signoff-and-pentest-readiness.md) | **Pentest Sign-off** | Pentest preparation, vulnerability remediation matrix, and sign-off verification |
 | **ES360** | [elections-sentinel/elections-sentinel360-live-data-sources-and-osint-strategy.pdf](./SBTS/elections-sentinel/elections-sentinel360-live-data-sources-and-osint-strategy.pdf) | **OSINT / Intel** | Real-time social media & news intelligence collection pipeline strategy |
+| **Payroll** | [payroll/README.md](./SBTS/payroll/README.md) | **Overview** | SBTS Payroll inside NexusHR (monthly/hourly pay, ICBM loans, 4-role model, walkthrough) |
+| **Payroll** | [payroll/01-architecture.md](./SBTS/payroll/01-architecture.md) | **System Architecture** | `sbts_payroll` Django app, Decimal engine, versioned runs, SoD workflow & outputs |
+| **Payroll** | [payroll/02-hris-data-assessment.md](./SBTS/payroll/02-hris-data-assessment.md) | **Data Assessment** | HRIS schema review, data gaps & ownership matrix |
+| **Payroll** | [payroll/03-implementation-plan.md](./SBTS/payroll/03-implementation-plan.md) | **Execution Roadmap** | Phases P0–P9 tasks, validation criteria, phase gates & briefing traceability |
+| **Payroll** | [payroll/04-test-strategy.md](./SBTS/payroll/04-test-strategy.md) | **QA / Testing** | Unit, golden-file, DB/service, property, security, output & 2,000-employee perf suites |
+| **Payroll** | [payroll/05-decision-register.md](./SBTS/payroll/05-decision-register.md) | **Governance** | Business decision register (`DEC-01` to `DEC-19`) with owners & defaults |
+| **Payroll** | [payroll/08-security-review.md](./SBTS/payroll/08-security-review.md) | **Security Review** | OWASP ASVS 4.0 Level 2 review, findings (`S1`–`S10`) & regression tests |
+| **Payroll** | [payroll/09-demonstration-script.md](./SBTS/payroll/09-demonstration-script.md) | **Demo Script** | Live demonstration of the six briefing tests & monthly/hourly runs |
+| **Payroll** | [payroll/10-go-live-and-hypercare.md](./SBTS/payroll/10-go-live-and-hypercare.md) | **Release Ops** | Parallel run procedure, go-live checklist & hypercare plan |
+| **Payroll** | [payroll/11-server-deployment-docker.md](./SBTS/payroll/11-server-deployment-docker.md) | **DevOps / Deploy** | Docker Compose (`gunicorn`, PostgreSQL 16, Redis, nginx) QA & server setup |
+| **Payroll** | [payroll/13-critical-path-and-async-processing.md](./SBTS/payroll/13-critical-path-and-async-processing.md) | **Async & API** | Critical path analysis, Postgres job queue, outbox, idempotency, keyset paging & REST API v1 |
+| **Payroll** | [payroll/14-pages-roles-and-access.md](./SBTS/payroll/14-pages-roles-and-access.md) | **Access Control** | Four-role model (`Super admin`, `Admin`, `HR`, `Employee`), page matrix & two-person rules |
+| **Payroll** | [payroll/15-validation-walkthrough.html](./SBTS/payroll/15-validation-walkthrough.html) | **Walkthrough** | Interactive HTML step-by-step validation walkthrough |
+| **Payroll** | [payroll/17-production-test-data.md](./SBTS/payroll/17-production-test-data.md) | **Production Ops** | Production migration warnings, marked test data deployment & cleanup |
+| **Payroll** | [payroll/baseline-test-results.md](./SBTS/payroll/baseline-test-results.md) | **Baseline QA** | P0.3 baseline test suite results & `HorillaTestRunner` fixes |
+| **Payroll** | [payroll/adr/README.md](./SBTS/payroll/adr/README.md) | **ADRs** | 22 Architecture Decision Records (`ADR-0001` to `ADR-0022`) |
 | **Audits** | [audit-reports/README.md](./SBTS/audit-reports/README.md) | **Audits Overview** | Security vulnerability governance & audit remediation workflow |
 | **Audits** | [audit-reports/backend-endpoints-audit-report.pdf](./SBTS/audit-reports/backend-endpoints-audit-report.pdf) | **Security Report** | REST API endpoints security audit and penetration test report |
 
@@ -282,6 +314,16 @@ The Central Bank of Nigeria (CBN) Cybersecurity Self-Assessment Tool (CSAT) tran
 
 ---
 
+### 4. Immutable Payroll Engine, Segregation of Duties & Async Outbox (`/SBTS/payroll`)
+
+Built inside NexusHR (Horilla HRMS / Django 5.2) as a dedicated `sbts_payroll` app isolating payroll-run state from upstream HRIS tables:
+
+- **Deterministic Decimal Engine**: Uses `Decimal` (`ROUND_HALF_UP` to kobo per line) across an ordered pure-function pipeline covering monthly/hourly proration, maternity leave pay, PAYE, pension, and append-only ICBM loan ledger postings.
+- **Versioned Runs & Two-Person Rules**: Approved versions and `OutputArtifact` files (SHA-256 checksummed) are immutable; service-layer segregation of duties (`services.workflow`) enforces maker-checker isolation across preparation, approval, and bank submission.
+- **Critical-Path Async Processing**: Offloads heavy steps (calculation, parallel output generation, bank batching, and payslip PDF publishing) to a PostgreSQL-backed job queue with retries, dead-letter handling, transactional outbox, idempotency keys, optimistic concurrency, and keyset pagination.
+
+---
+
 ## Architectural Taxonomy & Naming Standards
 
 To maintain world-class engineering hygiene, this entire repository adheres to strict architectural standards:
@@ -300,6 +342,7 @@ To maintain world-class engineering hygiene, this entire repository adheres to s
 | **Charisol** | Node.js, Express, React, Next.js 14, TypeScript | AWS DynamoDB, AWS S3, CloudFront CDN | Optimistic Locks, 3-Way Merge, Token Classification Engine |
 | **QSD (Vescrow)** | Go (Fiber), GORM, Next.js 14 | PostgreSQL 15, Redis 7 | Double-Entry Accounting, Outbox Worker Pattern, RS256 JWT, HMAC Webhooks |
 | **SBTS (CSAT & ES360)** | NestJS, Next.js, Prisma ORM, TypeScript | PostgreSQL | FFIEC CAT Rules Engine, Multi-Tenant Governance, Anti-Tamper OSINT Ingestion |
+| **SBTS (Payroll / NexusHR)** | Python, Django 5.2, HTMX, DRF | PostgreSQL 16, Redis | Decimal Payroll Pipeline, Append-Only Loan Ledger, Postgres Job Queue & Outbox, Service-Layer SoD |
 
 ---
 
@@ -322,3 +365,4 @@ To maintain world-class engineering hygiene, this entire repository adheres to s
    - Explore [SBTS/cbn-csat/README.md](./SBTS/cbn-csat/README.md) for FFIEC scoring rules.
    - Review [SBTS/iso27001/README.md](./SBTS/iso27001/README.md) for Annex A 30/70 scoring models.
    - Inspect [SBTS/elections-sentinel/README.md](./SBTS/elections-sentinel/README.md) for statutory over-voting detection and OSINT pipeline.
+   - Read [SBTS/payroll/README.md](./SBTS/payroll/README.md) for the NexusHR payroll architecture, four-role access model, and 22 ADRs.
