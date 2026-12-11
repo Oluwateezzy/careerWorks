@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Relay network test</title>
+<style>
+  body { font: 16px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; padding: 16px; color: #0f172a; background: #f8fafc; }
+  main { max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 1.3rem; margin: 0 0 4px; }
+  p.lead { margin: 0 0 16px; color: #475569; }
+  label { display: block; font-weight: 600; margin: 12px 0 4px; }
+  select, input, button, textarea { font: inherit; width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; }
+  button { background: #087a5b; color: #fff; border: 0; font-weight: 600; margin-top: 16px; cursor: pointer; }
+  button:disabled { background: #94a3b8; cursor: default; }
+  button.secondary { background: #e2e8f0; color: #0f172a; }
+  table { width: 100%; border-collapse: collapse; margin-top: 16px; background: #fff; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0; vertical-align: top; font-size: .92rem; }
+  .ok { color: #047857; font-weight: 700; }
+  .bad { color: #b91c1c; font-weight: 700; }
+  .warn { color: #b45309; font-weight: 700; }
+  .muted { color: #64748b; font-size: .85rem; }
+  .box { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-top: 16px; }
+  textarea { height: 160px; font-family: ui-monospace, Menlo, monospace; font-size: .8rem; }
+  details { margin-top: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Relay network test</h1>
+  <p class="lead">Checks whether this network can reach the command centre's voice relay. It takes about 40 seconds. No microphone is used and nothing is recorded.</p>
+
+  <div id="setupWarning" class="box bad" hidden>This link is missing its test settings. Ask the engineer for the full test link.</div>
+
+  <label for="network">Which network is this device on?</label>
+  <select id="network">
+    <option value="">Choose…</option>
+    <option>MTN mobile data</option>
+    <option>Airtel mobile data</option>
+    <option>Glo mobile data</option>
+    <option>9mobile mobile data</option>
+    <option>Office network (agents)</option>
+    <option>Home broadband</option>
+    <option>Other Wi-Fi</option>
+  </select>
+
+  <label for="note">Place, device and signal (optional)</label>
+  <input id="note" maxlength="80" placeholder="e.g. Wuse 2, Tecno Spark 10, 4G 3 bars">
+
+  <button id="run" type="button">Run the test</button>
+
+  <table id="results" hidden>
+    <thead><tr><th>Test</th><th>Result</th><th>Detail</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <div id="summary" class="box" hidden></div>
+
+  <div id="copyBox" class="box" hidden>
+    <strong>Send these results to the engineer</strong>
+    <p class="muted">Tap Copy, then paste into the chat or email.</p>
+    <textarea id="json" readonly></textarea>
+    <button id="copy" class="secondary" type="button">Copy results</button>
+  </div>
+
+  <details>
+    <summary class="muted">Test settings</summary>
+    <label for="host">Relay address (UDP/TCP)</label><input id="host" autocomplete="off">
+    <label for="port">Relay port</label><input id="port" autocomplete="off" value="3478">
+    <label for="tlshost">TLS relay host name (optional)</label><input id="tlshost" autocomplete="off">
+    <label for="tlsport">TLS port</label><input id="tlsport" autocomplete="off" value="5349">
+    <label for="expect">Expected public relay IP</label><input id="expect" autocomplete="off">
+    <label for="u">Username</label><input id="u" autocomplete="off">
+    <label for="p">Password</label><input id="p" autocomplete="off" type="password">
+  </details>
+</main>
+
+<script>
+"use strict";
+// Settings come from the URL fragment (#host=…&u=…&p=…) so they never reach a server log.
+const $ = (id) => document.getElementById(id);
+const hash = new URLSearchParams(location.hash.slice(1));
+for (const key of ["host", "port", "tlshost", "tlsport", "expect", "u", "p"]) {
+  if (hash.get(key)) $(key).value = hash.get(key);
+}
+if (!$("expect").value && /^\d+\.\d+\.\d+\.\d+$/.test($("host").value)) $("expect").value = $("host").value;
+if (!$("host").value || !$("u").value || !$("p").value) $("setupWarning").hidden = false;
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const isPrivate = (ip) =>
+  /^(10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)/.test(ip || "") ||
+  /^(fc|fd|fe80)/i.test(ip || "");
+
+function servers(url) {
+  if (!url) return [];
+  return [{ urls: url, username: $("u").value.trim(), credential: $("p").value.trim() }];
+}
+
+function browserName() {
+  const ua = navigator.userAgent;
+  const pick = [
+    [/OPR\/(\d+)/, "Opera"], [/SamsungBrowser\/(\d+)/, "Samsung Internet"], [/Edg\/(\d+)/, "Edge"],
+    [/Firefox\/(\d+)/, "Firefox"], [/CriOS\/(\d+)/, "Chrome iOS"], [/Chrome\/(\d+)/, "Chrome"], [/Version\/(\d+).*Safari/, "Safari"],
+  ];
+  for (const [re, name] of pick) { const m = re.exec(ua); if (m) return `${name} ${m[1]}`; }
+  return "Unknown";
+}
+
+function candidateField(c, index) {
+  return (c.candidate || "").split(" ")[index];
+}
+
+async function waitGathered(pc, timeoutMs) {
+  if (pc.iceGatheringState === "complete") return;
+  await new Promise((resolve) => {
+    const timer = setTimeout(resolve, timeoutMs);
+    pc.addEventListener("icegatheringstatechange", () => {
+      if (pc.iceGatheringState === "complete") { clearTimeout(timer); resolve(); }
+    });
+  });
+}
+
+/** Gathers with relay-only ICE on one URL and reports the first relay candidate. */
+async function gather(name, url) {
+  const res = { test: name, url, ok: false, ms: null, relayIp: null, errors: [] };
+  if (!("RTCPeerConnection" in window)) { res.errors.push("WebRTC not supported"); return res; }
+  const pc = new RTCPeerConnection({ iceServers: servers(url), iceTransportPolicy: "relay" });
+  pc.addTransceiver("audio");
+  const t0 = performance.now();
+  const done = new Promise((resolve) => {
+    const timer = setTimeout(resolve, 8000);
+    pc.onicecandidate = (e) => {
+      if (!e.candidate) { clearTimeout(timer); resolve(); return; }
+      const type = e.candidate.type || candidateField(e.candidate, 7);
+      if (type === "relay" && !res.ok) {
+        res.ok = true;
+        res.ms = Math.round(performance.now() - t0);
+        res.relayIp = e.candidate.address || candidateField(e.candidate, 4);
+        clearTimeout(timer);
+        resolve();
+      }
+    };
+    pc.onicecandidateerror = (e) => res.errors.push(`${e.errorCode || ""} ${e.errorText || ""}`.trim());
+  });
+  try {
+    await pc.setLocalDescription(await pc.createOffer());
+    await done;
+  } catch (err) {
+    res.errors.push(String(err && err.message || err));
+  }
+  pc.close();
+  return res;
+}
+
+async function inboundPackets(pc) {
+  let packets = 0, local = null, remote = null;
+  const stats = await pc.getStats();
+  let pairId = null;
+  stats.forEach((s) => { if (s.type === "transport" && s.selectedCandidatePairId) pairId = s.selectedCandidatePairId; });
+  stats.forEach((s) => {
+    if (s.type === "inbound-rtp" && (s.kind === "audio" || s.mediaType === "audio")) packets += s.packetsReceived || 0;
+    if (!pairId && s.type === "candidate-pair" && s.state === "succeeded" && (s.nominated || s.selected)) pairId = s.id;
+  });
+  const pair = pairId && stats.get(pairId);
+  if (pair) {
+    const l = stats.get(pair.localCandidateId), r = stats.get(pair.remoteCandidateId);
+    local = l && `${l.candidateType}/${l.relayProtocol || l.protocol}`;
+    remote = r && r.candidateType;
+  }
+  return { packets, local, remote };
+}
+
+/**
+ * Two connections in this page, both forced through the relay. Media goes from one relay
+ * allocation to the other via the relay's public address, so this also tests hairpin NAT
+ * at the data centre firewall.
+ */
+async function loopback(url, holdSeconds, policy = "relay") {
+  const res = { test: "Two-way audio through the relay (hairpin)", url, ok: false, connectMs: null, packetsAtoB: 0, packetsBtoA: 0, path: null, errors: [] };
+  const cfg = { iceServers: servers(url), iceTransportPolicy: policy, bundlePolicy: "max-bundle" };
+  const a = new RTCPeerConnection(cfg), b = new RTCPeerConnection(cfg);
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  const ctx = new Ctx();
+  await ctx.resume().catch(() => {});
+  const tone = (freq) => {
+    const osc = ctx.createOscillator(); osc.frequency.value = freq;
+    const gain = ctx.createGain(); gain.gain.value = 0.2;
+    const dest = ctx.createMediaStreamDestination();
+    osc.connect(gain).connect(dest); osc.start();
+    return dest.stream;
+  };
+  const sa = tone(440), sb = tone(660);
+  sa.getTracks().forEach((t) => a.addTrack(t, sa));
+  sb.getTracks().forEach((t) => b.addTrack(t, sb));
+  const connected = (pc) => ["connected", "completed"].includes(pc.iceConnectionState) || pc.connectionState === "connected";
+  const failed = (pc) => pc.iceConnectionState === "failed" || pc.connectionState === "failed";
+  const t0 = performance.now();
+  try {
+    await a.setLocalDescription(await a.createOffer());
+    await waitGathered(a, 8000);
+    await b.setRemoteDescription(a.localDescription);
+    await b.setLocalDescription(await b.createAnswer());
+    await waitGathered(b, 8000);
+    await a.setRemoteDescription(b.localDescription);
+    const up = await new Promise((resolve) => {
+      const timer = setTimeout(() => resolve(false), 15000);
+      const check = () => {
+        if (connected(a) && connected(b)) { clearTimeout(timer); resolve(true); }
+        else if (failed(a) || failed(b)) { clearTimeout(timer); resolve(false); }
+      };
+      for (const pc of [a, b]) { pc.oniceconnectionstatechange = check; pc.onconnectionstatechange = check; }
+      check();
+    });
+    res.connectMs = Math.round(performance.now() - t0);
+    if (!up) {
+      res.errors.push("Connections did not reach 'connected' within 15 s");
+    } else {
+      await sleep(holdSeconds * 1000);
+      const sb2 = await inboundPackets(b), sa2 = await inboundPackets(a);
+      res.packetsAtoB = sb2.packets;
+      res.packetsBtoA = sa2.packets;
+      res.path = `${sa2.local || "?"} → ${sa2.remote || "?"}`;
+      // 20 ms frames: about 50 packets a second each way.
+      res.ok = sb2.packets > holdSeconds * 30 && sa2.packets > holdSeconds * 30;
+      if (!res.ok) res.errors.push("Connected, but audio packets did not flow both ways");
+    }
+  } catch (err) {
+    res.errors.push(String(err && err.message || err));
+  }
+  a.close(); b.close(); ctx.close().catch(() => {});
+  return res;
+}
+
+function addRow(test, verdict, cls, detail) {
+  const tr = document.createElement("tr");
+  for (const [text, c] of [[test], [verdict, cls], [detail]]) {
+    const td = document.createElement("td");
+    td.textContent = text;
+    if (c) td.className = c;
+    tr.appendChild(td);
+  }
+  $("results").querySelector("tbody").appendChild(tr);
+}
+
+function relayVerdict(r, expect) {
+  if (!r.ok) return ["Failed", "bad", r.errors.join("; ") || "No relay candidate within 8 s"];
+  if (isPrivate(r.relayIp)) return ["Wrong address", "bad", `Relay offered private address ${r.relayIp}. Browsers cannot use it`];
+  if (expect && r.relayIp !== expect) return ["Check", "warn", `Relay address ${r.relayIp}, expected ${expect}. ${r.ms} ms`];
+  return ["Passed", "ok", `${r.ms} ms to first relay address (${r.relayIp})`];
+}
+
+$("run").addEventListener("click", async () => {
+  if (!$("network").value) { $("network").focus(); alert("Please choose the network first."); return; }
+  $("run").disabled = true;
+  $("run").textContent = "Testing… keep this page open";
+  $("results").hidden = false;
+  $("results").querySelector("tbody").innerHTML = "";
+  $("summary").hidden = true;
+  $("copyBox").hidden = true;
+
+  const host = $("host").value.trim(), port = $("port").value.trim() || "3478";
+  const tlshost = $("tlshost").value.trim(), tlsport = $("tlsport").value.trim() || "5349";
+  const expect = $("expect").value.trim();
+  const tests = [
+    ["UDP relay", `turn:${host}:${port}?transport=udp`],
+    ["TCP relay", `turn:${host}:${port}?transport=tcp`],
+  ];
+  if (tlshost) tests.push(["TLS relay", `turns:${tlshost}:${tlsport}?transport=tcp`]);
+
+  const results = [];
+  for (const [name, url] of tests) {
+    const r = await gather(name, url);
+    results.push(r);
+    const [verdict, cls, detail] = relayVerdict(r, expect);
+    addRow(name, verdict, cls, detail);
+  }
+
+  const firstOk = results.find((r) => r.ok && !isPrivate(r.relayIp));
+  let lb = null;
+  if (firstOk) {
+    addRow("Two-way audio through the relay", "Running…", "muted", "About 10 seconds");
+    lb = await loopback(firstOk.url, 8);
+    $("results").querySelector("tbody").lastChild.remove();
+    addRow("Two-way audio through the relay", lb.ok ? "Passed" : "Failed", lb.ok ? "ok" : "bad",
+      lb.ok ? `Connected in ${lb.connectMs} ms. Packets ${lb.packetsAtoB} / ${lb.packetsBtoA}. Path ${lb.path}`
+            : lb.errors.join("; "));
+  } else {
+    addRow("Two-way audio through the relay", "Skipped", "warn", "No relay address was reachable");
+  }
+
+  const report = {
+    kind: "p0-relay-network-test",
+    version: 1,
+    at: new Date().toISOString(),
+    network: $("network").value,
+    note: $("note").value.trim(),
+    browser: browserName(),
+    expectIp: expect || null,
+    relay: results.map(({ test, ok, ms, relayIp, errors }) => ({ test, ok, ms, relayIp, errors })),
+    loopback: lb && { ok: lb.ok, connectMs: lb.connectMs, packetsAtoB: lb.packetsAtoB, packetsBtoA: lb.packetsBtoA, path: lb.path, errors: lb.errors },
+  };
+  const anyRelay = results.some((r) => r.ok && !isPrivate(r.relayIp));
+  $("summary").hidden = false;
+  $("summary").innerHTML = "";
+  const line = document.createElement("strong");
+  line.textContent = anyRelay && lb && lb.ok
+    ? "This network can make calls through the relay."
+    : anyRelay ? "This network reaches the relay, but two-way audio failed. Send the results to the engineer."
+               : "This network could not reach the relay. Send the results to the engineer.";
+  line.className = anyRelay && lb && lb.ok ? "ok" : "bad";
+  $("summary").appendChild(line);
+  $("json").value = JSON.stringify(report, null, 2);
+  $("copyBox").hidden = false;
+  $("run").disabled = false;
+  $("run").textContent = "Run the test again";
+});
+
+// For automation (Playwright, plan P1): #…&network=Office%20network%20(agents)&autorun=1
+if (hash.get("network")) $("network").value = hash.get("network");
+if (hash.get("autorun") === "1") setTimeout(() => $("run").click(), 0);
+// Developer check of the two-way audio code with no relay at all (host candidates): #selftest=1
+if (hash.get("selftest") === "1") {
+  setTimeout(async () => {
+    $("results").hidden = false;
+    const r = await loopback(null, 4, "all");
+    addRow("Self-test: two-way audio, no relay", r.ok ? "Passed" : "Failed", r.ok ? "ok" : "bad",
+      `connect ${r.connectMs} ms, packets ${r.packetsAtoB}/${r.packetsBtoA}, path ${r.path} ${r.errors.join("; ")}`);
+  }, 0);
+}
+
+$("copy").addEventListener("click", async () => {
+  const text = $("json").value;
+  try { await navigator.clipboard.writeText(text); $("copy").textContent = "Copied"; }
+  catch { $("json").select(); document.execCommand("copy"); $("copy").textContent = "Copied"; }
+  setTimeout(() => ($("copy").textContent = "Copy results"), 2000);
+});
+</script>
+</body>
+</html>

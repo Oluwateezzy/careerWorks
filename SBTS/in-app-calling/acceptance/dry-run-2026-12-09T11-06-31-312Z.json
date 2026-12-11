@@ -1,0 +1,160 @@
+{
+  "label": "dry-run",
+  "since": "2026-12-09T11:06:31.312Z",
+  "until": "2026-12-09T11:08:56.666Z",
+  "hold": 30,
+  "server": [
+    {
+      "name": "every browser call has a server record",
+      "pass": true,
+      "detail": "2 records, 2 calls started"
+    },
+    {
+      "name": "no call left in a non-terminal state",
+      "pass": true,
+      "detail": "0 live on the board"
+    },
+    {
+      "name": "every agent signed in",
+      "pass": true,
+      "detail": "2/2"
+    },
+    {
+      "name": "browser errors",
+      "pass": false,
+      "detail": "call did not connect (last phase ended)"
+    }
+  ],
+  "calls": [
+    {
+      "id": "9e86cf6d-07ea-42b7-b65e-1ff9d4d7348d",
+      "caller": "Acceptance Caller 02",
+      "agent": "Acceptance Agent 02",
+      "checks": [
+        {
+          "name": "ring delay ≤ 1 s",
+          "pass": false,
+          "detail": "2403 ms; browser: Call pressed → ring shown 13022 ms; pickup 9190 ms"
+        },
+        {
+          "name": "connect time ≤ 3 s",
+          "pass": true,
+          "detail": "925 ms"
+        },
+        {
+          "name": "no drop (D-13)",
+          "pass": true,
+          "detail": "caller_hangup"
+        },
+        {
+          "name": "right end reason",
+          "pass": true,
+          "detail": "caller_hangup"
+        },
+        {
+          "name": "duration within ±2 s",
+          "pass": true,
+          "detail": "server 30 s, browser 30.1 s"
+        },
+        {
+          "name": "caller every 10 s: MOS ≥ 4.0, loss < 1%, jitter < 30 ms",
+          "pass": false,
+          "detail": "3 samples (≥ 2 expected), 1 below; MOS min 4.36, loss max 0%, jitter max 37 ms"
+        },
+        {
+          "name": "agent every 10 s: MOS ≥ 4.0, loss < 1%, jitter < 30 ms",
+          "pass": true,
+          "detail": "3 samples (≥ 2 expected), 0 below; MOS min 4.38, loss max 0%, jitter max 18 ms"
+        },
+        {
+          "name": "recording complete",
+          "pass": true,
+          "detail": "complete, 181980 bytes"
+        },
+        {
+          "name": "recording length within ±2 s",
+          "pass": true,
+          "detail": "29.82 s vs call 30 s"
+        },
+        {
+          "name": "caller left, agent right",
+          "pass": true,
+          "detail": "2 channels, speech share L 0.848 R 0.052"
+        },
+        {
+          "name": "transcribed within 60 min",
+          "pass": false,
+          "detail": "pending"
+        },
+        {
+          "name": "transcript has both sides",
+          "pass": false,
+          "detail": "—"
+        }
+      ]
+    },
+    {
+      "id": "01cd3082-2cd1-40b1-bc03-d04f805e959b",
+      "caller": "Acceptance Caller 01",
+      "agent": "Acceptance Agent 01",
+      "checks": [
+        {
+          "name": "ring delay ≤ 1 s",
+          "pass": false,
+          "detail": "2403 ms; browser: Call pressed → ring shown 13235 ms; pickup 11432 ms"
+        },
+        {
+          "name": "connect time ≤ 3 s",
+          "pass": false,
+          "detail": "— ms"
+        },
+        {
+          "name": "no drop (D-13)",
+          "pass": false,
+          "detail": "ice_failed"
+        },
+        {
+          "name": "right end reason",
+          "pass": false,
+          "detail": "ice_failed"
+        },
+        {
+          "name": "duration within ±2 s",
+          "pass": false,
+          "detail": "server 0 s, browser — s"
+        },
+        {
+          "name": "caller every 10 s: MOS ≥ 4.0, loss < 1%, jitter < 30 ms",
+          "pass": false,
+          "detail": "1 samples (≥ 1 expected), 1 below; MOS min 0.00, loss max 0%, jitter max 0 ms"
+        },
+        {
+          "name": "agent every 10 s: MOS ≥ 4.0, loss < 1%, jitter < 30 ms",
+          "pass": false,
+          "detail": "3 samples (≥ 1 expected), 3 below; MOS min 0.00, loss max 0%, jitter max 0 ms"
+        },
+        {
+          "name": "recording complete",
+          "pass": false,
+          "detail": "none"
+        },
+        {
+          "name": "transcribed within 60 min",
+          "pass": false,
+          "detail": "none"
+        },
+        {
+          "name": "transcript has both sides",
+          "pass": false,
+          "detail": "—"
+        }
+      ]
+    }
+  ],
+  "board": {
+    "live": 0
+  },
+  "clients": [
+    "/Users/user/Desktop/SBTSGROUP/electionsentinel/docsplan/in-app-calling/acceptance/dry-run-both-client.json"
+  ]
+}

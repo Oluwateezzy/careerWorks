@@ -2,7 +2,7 @@
 
 [![Portfolio Category](https://img.shields.io/badge/Domain-Cybersecurity%20%26%20Governance-blue.svg)](#overview)
 [![Frameworks](https://img.shields.io/badge/Frameworks-CBN%20CSAT%20%7C%20ISO%2027001%20%7C%20FFIEC-green.svg)](#subsystem-directory-structure)
-[![Tech Stack](https://img.shields.io/badge/Stack-NestJS%20%7C%20Prisma%20%7C%20Django%205.2%20%7C%20PostgreSQL%20%7C%20Next.js-navy.svg)](#architecture--security-matrices)
+[![Tech Stack](https://img.shields.io/badge/Stack-NestJS%20%7C%20Prisma%20%7C%20Django%205.2%20%7C%20PostgreSQL%20%7C%20Next.js%20%7C%20WebRTC-navy.svg)](#architecture--security-matrices)
 
 This domain houses enterprise compliance automation platforms, statutory cybersecurity rules engines, and security intelligence systems engineered for banking regulators, enterprise organizations, and democratic governance bodies.
 
@@ -10,11 +10,12 @@ This domain houses enterprise compliance automation platforms, statutory cyberse
 
 ## Overview
 
-The `/SBTS` domain encompasses four flagship initiatives:
+The `/SBTS` domain encompasses five flagship initiatives:
 1. **CBN CSAT**: Central Bank of Nigeria Cybersecurity Self-Assessment Tool rules engine (FFIEC CAT foundation).
 2. **ISO 27001**: Enterprise ISMS compliance platform with dynamic Annex A 30/70 scoring and automated SoA governance.
 3. **ElectionsSentinel360 (ES360)**: Real-time election security, statutory over-voting fraud detection, and OSINT stream ingestion.
 4. **SBTS Payroll (`sbts_payroll`)**: NexusHR / Django 5.2 payroll engine with monthly/hourly pay, append-only ICBM loan ledger, two-person SoD workflow, and async outbox processing.
+5. **In-App Calling**: Encrypted browser-to-browser audio calls inside Sentinel360: WebRTC over a self-hosted coturn relay (DTLS-SRTP, relay-only ICE), a separate calls service sized for 10,000 concurrent calls, a Redis agent line shared with the Asterisk phone desk, in-browser recording, and in-DC transcription.
 
 ---
 
@@ -62,6 +63,19 @@ SBTS/
 │   ├── baseline-test-results.md              # P0.3 baseline test suite results & runner fixes
 │   └── adr/                                  # Architecture Decision Records (ADR-0001 to ADR-0022)
 │
+├── in-app-calling/                           # Sentinel360 In-App Calling (WebRTC, coturn, NestJS calls service)
+│   ├── README.md                             # Scope, short version, phase status & folders
+│   ├── 00-codebase-analysis.md               # Existing telephony stack, reuse & defects found
+│   ├── 01-decisions.md                       # Decisions D-01 to D-21, open questions & revisions
+│   ├── 02-architecture.md                    # Components, call flows, state machines, security, media & sizing
+│   ├── 03-implementation-plan.md             # Phases P0–P12 (+5A, 5B), local-first rules & readiness gate
+│   ├── baseline/                             # Infra, network proof, browsers, calls-service load results
+│   ├── compliance/                           # DPO brief, DPIA draft & privacy-notice draft (NDPA)
+│   ├── checklists/                           # Phase 0 tracker & PSTN regression checklist
+│   ├── requests/                             # Data-centre request for relay ports & second public IP
+│   ├── tools/                                # Relay test page, temp coturn, TURN credentials, local stack
+│   └── acceptance/                           # 20-call acceptance reports & local dry runs
+│
 └── audit-reports/                            # Penetration Testing & Endpoint Security Audits
     ├── README.md                             # Governance & audit summary
     └── backend-endpoints-audit-report.pdf    # REST API endpoints security audit report
@@ -103,6 +117,13 @@ SBTS/
 | **Payroll** | [payroll/17-production-test-data.md](./payroll/17-production-test-data.md) | **Production Ops** | Production migration warnings, marked test data & cleanup |
 | **Payroll** | [payroll/baseline-test-results.md](./payroll/baseline-test-results.md) | **Baseline QA** | P0.3 baseline test suite results & `HorillaTestRunner` fixes |
 | **Payroll** | [payroll/adr/README.md](./payroll/adr/README.md) | **ADRs** | 22 Architecture Decision Records (`ADR-0001` to `ADR-0022`) |
+| **In-App Calling** | [in-app-calling/README.md](./in-app-calling/README.md) | **Overview** | Internal-only web calls, scope after D-21, phase status & folders |
+| **In-App Calling** | [in-app-calling/00-codebase-analysis.md](./in-app-calling/00-codebase-analysis.md) | **Analysis** | Existing JsSIP / Asterisk phone desk, reusable parts & defects |
+| **In-App Calling** | [in-app-calling/01-decisions.md](./in-app-calling/01-decisions.md) | **Governance** | Decisions `D-01` to `D-21`: relay-only ICE, calls service, recording, NDPA |
+| **In-App Calling** | [in-app-calling/02-architecture.md](./in-app-calling/02-architecture.md) | **Architecture** | Signalling, agent line state machine, media path, sizing & monitoring |
+| **In-App Calling** | [in-app-calling/03-implementation-plan.md](./in-app-calling/03-implementation-plan.md) | **Roadmap** | Phases P0–P12 plus 5A/5B, task checks, local-first gate |
+| **In-App Calling** | [in-app-calling/baseline/calls-load.md](./in-app-calling/baseline/calls-load.md) | **Load Testing** | 2,000 calls on 4 instances: router latency, memory & Redis per call |
+| **In-App Calling** | [in-app-calling/tools/README.md](./in-app-calling/tools/README.md) | **Tooling** | Relay network test page, coturn & TURN credential tools, test-day runbook |
 | **Audits** | [audit-reports/README.md](./audit-reports/README.md) | **Audits** | Security vulnerability governance & audit remediation |
 | **Audits** | [audit-reports/backend-endpoints-audit-report.pdf](./audit-reports/backend-endpoints-audit-report.pdf) | **Report** | API endpoints security audit and penetration test report |
 

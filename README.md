@@ -17,7 +17,7 @@ This repository captures complex multi-tier software architectures, database sch
 docsplan/
 ├── charisol/      # Strata: Multi-User VCS, Design System Tokens & Prototype Engine
 ├── QSD/           # Vescrow: Go Modular Monolith, Double-Entry Ledger & Multi-Sig Dispute Engine
-└── SBTS/          # Enterprise Governance: CBN CSAT, ISO 27001, ElectionsSentinel360 & SBTS Payroll
+└── SBTS/          # Enterprise Governance: CBN CSAT, ISO 27001, ElectionsSentinel360, SBTS Payroll & In-App Calling
 ```
 
 ---
@@ -112,6 +112,12 @@ docsplan/
     │   ├── 17-production-test-data.md                    # Production deployment, marked test data & cleanup
     │   ├── baseline-test-results.md                      # P0.3 baseline test suite results & runner fixes
     │   └── adr/                                          # Architecture Decision Records (ADR-0001 to ADR-0022) (README)
+    ├── in-app-calling/                                   # Sentinel360 In-App Calling: WebRTC, coturn & calls service (README)
+    │   ├── 00-codebase-analysis.md                       # Existing JsSIP / Asterisk phone desk, reuse & defects
+    │   ├── 01-decisions.md                               # Decisions D-01 to D-21 (relay-only ICE, recording, NDPA)
+    │   ├── 02-architecture.md                            # Signalling, agent line, media path, sizing & monitoring
+    │   ├── 03-implementation-plan.md                     # Phases P0–P12 (+5A, 5B), local-first rules & readiness gate
+    │   └── baseline/ compliance/ checklists/ requests/ tools/ acceptance/  # Evidence, DPIA, runbooks & test reports
     └── audit-reports/                                    # Penetration Testing & Endpoint Security Audits (README)
         └── backend-endpoints-audit-report.pdf            # REST API endpoints security audit report
 ```
@@ -226,6 +232,12 @@ Security assessment systems, regulatory compliance engines, and OSINT intelligen
 | **Payroll** | [payroll/17-production-test-data.md](./SBTS/payroll/17-production-test-data.md) | **Production Ops** | Production migration warnings, marked test data deployment & cleanup |
 | **Payroll** | [payroll/baseline-test-results.md](./SBTS/payroll/baseline-test-results.md) | **Baseline QA** | P0.3 baseline test suite results & `HorillaTestRunner` fixes |
 | **Payroll** | [payroll/adr/README.md](./SBTS/payroll/adr/README.md) | **ADRs** | 22 Architecture Decision Records (`ADR-0001` to `ADR-0022`) |
+| **In-App Calling** | [in-app-calling/README.md](./SBTS/in-app-calling/README.md) | **Overview** | Internal-only encrypted web calls, scope after D-21, phase status |
+| **In-App Calling** | [in-app-calling/00-codebase-analysis.md](./SBTS/in-app-calling/00-codebase-analysis.md) | **Analysis** | Existing JsSIP / Asterisk phone desk, reusable parts & defects |
+| **In-App Calling** | [in-app-calling/01-decisions.md](./SBTS/in-app-calling/01-decisions.md) | **Governance** | Decisions `D-01` to `D-21`: relay-only ICE, separate calls service, recording, NDPA |
+| **In-App Calling** | [in-app-calling/02-architecture.md](./SBTS/in-app-calling/02-architecture.md) | **System Architecture** | Socket.IO signalling, Redis agent line, DTLS-SRTP media via coturn, sizing |
+| **In-App Calling** | [in-app-calling/03-implementation-plan.md](./SBTS/in-app-calling/03-implementation-plan.md) | **Execution Roadmap** | Phases P0–P12 plus 5A/5B, per-task checks, production readiness gate |
+| **In-App Calling** | [in-app-calling/baseline/calls-load.md](./SBTS/in-app-calling/baseline/calls-load.md) | **Load Testing** | 2,000 calls across 4 instances: router latency, memory & Redis per call |
 | **Audits** | [audit-reports/README.md](./SBTS/audit-reports/README.md) | **Audits Overview** | Security vulnerability governance & audit remediation workflow |
 | **Audits** | [audit-reports/backend-endpoints-audit-report.pdf](./SBTS/audit-reports/backend-endpoints-audit-report.pdf) | **Security Report** | REST API endpoints security audit and penetration test report |
 
@@ -324,6 +336,17 @@ Built inside NexusHR (Horilla HRMS / Django 5.2) as a dedicated `sbts_payroll` a
 
 ---
 
+### 5. Encrypted In-App Calling at Scale (`/SBTS/in-app-calling`)
+
+Browser-to-browser audio calls inside Sentinel360, running beside (not through) the existing Asterisk phone desk:
+
+- **Private Media Path**: WebRTC with DTLS-SRTP through a self-hosted coturn relay. ICE is relay-only, so neither party learns the other's IP, and no third-party STUN, TURN or transcription service is used. Audio never leaves the Abuja data centre.
+- **Calls as Their Own Service**: Signalling, queue, router, timers and presence run as a separate NestJS program sharing Postgres and Redis with the API. State lives in Redis with version-checked Lua writes and timers in BullMQ, so instances scale out. It is sized for up to 10,000 concurrent calls; a local run held 2,000 calls on 4 instances at about 4 KB of Redis per call.
+- **One Agent Line**: A single Redis line per agent covers both phone and web calls, so an agent is never offered both at once.
+- **Recorded & Governed**: The answering browser records every call, transcription runs in the DC, and retention, export and erasure follow an NDPA DPIA. Acceptance is measured, not judged: 20 concurrent calls, ring ≤ 1 s, connect ≤ 3 s, estimated MOS ≥ 4.0.
+
+---
+
 ## Architectural Taxonomy & Naming Standards
 
 To maintain world-class engineering hygiene, this entire repository adheres to strict architectural standards:
@@ -342,6 +365,7 @@ To maintain world-class engineering hygiene, this entire repository adheres to s
 | **Charisol** | Node.js, Express, React, Next.js 14, TypeScript | AWS DynamoDB, AWS S3, CloudFront CDN | Optimistic Locks, 3-Way Merge, Token Classification Engine |
 | **QSD (Vescrow)** | Go (Fiber), GORM, Next.js 14 | PostgreSQL 15, Redis 7 | Double-Entry Accounting, Outbox Worker Pattern, RS256 JWT, HMAC Webhooks |
 | **SBTS (CSAT & ES360)** | NestJS, Next.js, Prisma ORM, TypeScript | PostgreSQL | FFIEC CAT Rules Engine, Multi-Tenant Governance, Anti-Tamper OSINT Ingestion |
+| **SBTS (In-App Calling)** | NestJS, Socket.IO, WebRTC, coturn, Next.js, TypeScript | PostgreSQL 16, Redis (BullMQ), MinIO | Relay-Only ICE, Redis State Machine, Separate Calls Service, In-DC Transcription |
 | **SBTS (Payroll / NexusHR)** | Python, Django 5.2, HTMX, DRF | PostgreSQL 16, Redis | Decimal Payroll Pipeline, Append-Only Loan Ledger, Postgres Job Queue & Outbox, Service-Layer SoD |
 
 ---
@@ -366,3 +390,4 @@ To maintain world-class engineering hygiene, this entire repository adheres to s
    - Review [SBTS/iso27001/README.md](./SBTS/iso27001/README.md) for Annex A 30/70 scoring models.
    - Inspect [SBTS/elections-sentinel/README.md](./SBTS/elections-sentinel/README.md) for statutory over-voting detection and OSINT pipeline.
    - Read [SBTS/payroll/README.md](./SBTS/payroll/README.md) for the NexusHR payroll architecture, four-role access model, and 22 ADRs.
+   - Study [SBTS/in-app-calling/README.md](./SBTS/in-app-calling/README.md) for encrypted WebRTC calling, the separate calls service, and decisions D-01 to D-21.

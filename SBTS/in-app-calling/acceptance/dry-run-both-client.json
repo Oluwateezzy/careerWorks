@@ -1,0 +1,105 @@
+{
+  "side": "both",
+  "label": "dry-run",
+  "runStart": "2026-12-09T11:06:31.312Z",
+  "runEnd": "2026-12-09T11:08:56.666Z",
+  "hold": 30,
+  "callers": [
+    {
+      "caller": "caller01@acceptance-test.example",
+      "callerUserId": "72e4f305-a7ea-476a-885b-cdec3684b311",
+      "phases": [
+        {
+          "phase": "starting",
+          "at": 1796814453491
+        },
+        {
+          "phase": "queued",
+          "at": 1796814460697
+        },
+        {
+          "phase": "ringing",
+          "at": 1796814463088
+        },
+        {
+          "phase": "connecting",
+          "at": 1796814491545
+        },
+        {
+          "phase": "ended",
+          "at": 1796814504096
+        }
+      ],
+      "errors": [
+        "call did not connect (last phase ended)"
+      ],
+      "startedAt": 1796814453002
+    },
+    {
+      "caller": "caller02@acceptance-test.example",
+      "callerUserId": "4e06c3e6-2f8b-445a-ae3d-25a2c0053b4a",
+      "phases": [
+        {
+          "phase": "starting",
+          "at": 1796814453991
+        },
+        {
+          "phase": "queued",
+          "at": 1796814460537
+        },
+        {
+          "phase": "ringing",
+          "at": 1796814463088
+        },
+        {
+          "phase": "connecting",
+          "at": 1796814471312
+        },
+        {
+          "phase": "connected",
+          "at": 1796814471415
+        },
+        {
+          "phase": "ended",
+          "at": 1796814501603
+        }
+      ],
+      "errors": [],
+      "startedAt": 1796814453217,
+      "connectedAt": 1796814471415,
+      "hangupAt": 1796814501478
+    }
+  ],
+  "agents": [
+    {
+      "agent": "agent01@acceptance-test.example",
+      "agentUserId": "0a041c1f-0d5f-459d-b904-fb5faf540057",
+      "signedIn": true,
+      "rings": [
+        {
+          "seenAt": 1796814466237,
+          "waitMs": 4779,
+          "answeredAt": 1796814471796,
+          "answered": true
+        }
+      ],
+      "errors": [],
+      "availableAt": 1796814427801
+    },
+    {
+      "agent": "agent02@acceptance-test.example",
+      "agentUserId": "fbde134a-cbbc-4db6-92f6-bc912149d406",
+      "signedIn": true,
+      "rings": [
+        {
+          "seenAt": 1796814466239,
+          "waitMs": 4414,
+          "answeredAt": 1796814470810,
+          "answered": true
+        }
+      ],
+      "errors": [],
+      "availableAt": 1796814428822
+    }
+  ]
+}
